@@ -1,0 +1,26 @@
+{
+  "name": "nezamchat",
+  "version": "1.0.0",
+  "description": "NezamChat - Personal Social Media Comment Manager",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "nodemon src/server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "express-session": "^1.17.3",
+    "dotenv": "^16.3.1",
+    "axios": "^1.6.0",
+    "sql.js": "^1.10.3",
+    "node-cron": "^3.0.3",
+    "morgan": "^1.10.0",
+    "helmet": "^7.1.0",
+    "cors": "^2.8.5",
+    "body-parser": "^1.20.2",
+    "uuid": "^9.0.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.2"
+  }
+}

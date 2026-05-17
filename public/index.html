@@ -1,0 +1,1141 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NezamChat</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0a0f;--bg2:#111118;--bg3:#1a1a24;--card:#16161f;--card2:#1e1e2a;
+  --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.14);
+  --accent:#6c63ff;--accent2:#a855f7;--accent3:#22d3ee;
+  --ig:linear-gradient(135deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888);
+  --fb:#1877f2;--text:#e8e8f0;--muted:#6b6b80;
+  --success:#10b981;--warning:#f59e0b;--danger:#ef4444;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Cairo',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+a{color:inherit;text-decoration:none;}
+
+/* ── Sidebar ── */
+.sidebar{position:fixed;top:0;right:0;width:256px;height:100vh;background:var(--bg2);border-left:1px solid var(--border);display:flex;flex-direction:column;z-index:100;}
+.logo-area{padding:22px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:11px;}
+.logo-icon{width:40px;height:40px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0;box-shadow:0 4px 18px rgba(108,99,255,0.35);}
+.logo-text{font-size:17px;font-weight:700;color:#fff;}
+.logo-sub{font-size:10px;color:var(--muted);}
+.nav-section{padding:18px 10px 4px;}
+.nav-label{font-size:9.5px;color:var(--muted);letter-spacing:1.4px;text-transform:uppercase;padding:0 8px;margin-bottom:6px;}
+.nav-item{display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:9px;cursor:pointer;transition:all .18s;font-size:13.5px;color:var(--muted);margin-bottom:1px;}
+.nav-item:hover{background:var(--bg3);color:var(--text);}
+.nav-item.active{background:rgba(108,99,255,0.16);color:var(--accent);}
+.nav-item .ni{font-size:17px;width:20px;text-align:center;}
+.nav-badge{margin-right:auto;background:var(--accent);color:#fff;font-size:9.5px;padding:1px 6px;border-radius:10px;min-width:18px;text-align:center;}
+.sidebar-footer{margin-top:auto;padding:14px;border-top:1px solid var(--border);}
+.user-card{display:flex;align-items:center;gap:9px;padding:9px;border-radius:9px;background:var(--bg3);}
+.ava{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;}
+.user-plan{font-size:10px;color:var(--accent);}
+.user-name{font-size:12.5px;font-weight:600;}
+
+/* ── Main ── */
+.main{margin-right:256px;min-height:100vh;}
+.topbar{background:rgba(10,10,15,.85);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:14px 28px;display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:50;}
+.page-title{font-size:18px;font-weight:700;flex:1;}
+.page{display:none;padding:28px;}
+.page.active{display:block;}
+
+/* ── Buttons ── */
+.btn{padding:8px 16px;border-radius:9px;border:none;cursor:pointer;font-family:'Cairo',sans-serif;font-size:13px;font-weight:600;transition:all .18s;display:inline-flex;align-items:center;gap:6px;}
+.btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 5px 18px rgba(108,99,255,0.35);}
+.btn-ghost{background:var(--bg3);color:var(--text);border:1px solid var(--border);}
+.btn-ghost:hover{border-color:var(--border2);}
+.btn-danger{background:rgba(239,68,68,.12);color:var(--danger);border:1px solid rgba(239,68,68,.25);}
+.btn-success{background:rgba(16,185,129,.12);color:var(--success);border:1px solid rgba(16,185,129,.25);}
+.btn-sm{padding:5px 11px;font-size:11.5px;}
+
+/* ── Cards ── */
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:22px;margin-bottom:18px;}
+.card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;}
+.card-title{font-size:15px;font-weight:700;}
+.card-sub{font-size:12px;color:var(--muted);margin-top:2px;}
+
+/* ── Stats ── */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px;}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;transition:all .18s;}
+.stat-card:hover{border-color:var(--border2);transform:translateY(-2px);}
+.stat-icon{font-size:22px;margin-bottom:10px;}
+.stat-label{font-size:11.5px;color:var(--muted);margin-bottom:6px;}
+.stat-value{font-size:26px;font-weight:700;color:#fff;margin-bottom:3px;}
+.stat-change{font-size:11px;}.up{color:var(--success);}.dw{color:var(--danger);}
+
+/* ── Grid ── */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;}
+
+/* ── Comments ── */
+.cmt{display:flex;gap:11px;padding:14px;border:1px solid var(--border);border-radius:11px;margin-bottom:8px;background:var(--card2);cursor:pointer;transition:all .18s;}
+.cmt:hover{border-color:var(--border2);}
+.cmt.unread{border-color:rgba(108,99,255,.28);}
+.cmt.selected{background:rgba(108,99,255,.09);border-color:rgba(108,99,255,.4);}
+.cmt-ava{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex-shrink:0;}
+.cmt-name{font-size:13.5px;font-weight:600;}
+.cmt-time{font-size:10.5px;color:var(--muted);}
+.cmt-text{font-size:12.5px;color:var(--muted);line-height:1.5;margin-top:3px;}
+.pb{font-size:10px;padding:2px 7px;border-radius:20px;font-weight:600;}
+.pb-ig{background:rgba(220,39,67,.14);color:#f87171;}
+.pb-fb{background:rgba(24,119,242,.14);color:#60a5fa;}
+.unread-dot{width:7px;height:7px;background:var(--accent);border-radius:50%;flex-shrink:0;margin-top:3px;}
+
+/* ── Rules ── */
+.rule-card{background:var(--card2);border:1px solid var(--border);border-radius:13px;padding:18px;margin-bottom:10px;display:flex;align-items:center;gap:14px;}
+.rule-icon{width:42px;height:42px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0;}
+.rule-name{font-size:13.5px;font-weight:600;margin-bottom:3px;}
+.rule-desc{font-size:11.5px;color:var(--muted);}
+.rule-meta{display:flex;gap:6px;margin-top:7px;flex-wrap:wrap;align-items:center;}
+.tag{font-size:10.5px;padding:2px 8px;border-radius:20px;background:rgba(255,255,255,.05);color:var(--muted);border:1px solid var(--border);}
+
+/* ── Toggle ── */
+.toggle{position:relative;width:42px;height:23px;background:var(--bg3);border-radius:12px;cursor:pointer;transition:background .2s;flex-shrink:0;border:1px solid var(--border);}
+.toggle.on{background:var(--accent);border-color:var(--accent);}
+.toggle::after{content:'';position:absolute;width:17px;height:17px;border-radius:50%;background:#fff;top:2px;right:2px;transition:transform .2s;}
+.toggle.on::after{transform:translateX(-19px);}
+
+/* ── Keywords ── */
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px;}
+.chip{background:rgba(108,99,255,.14);color:var(--accent);border:1px solid rgba(108,99,255,.28);border-radius:20px;padding:3px 10px;font-size:11.5px;display:inline-flex;align-items:center;gap:5px;cursor:pointer;}
+.chip:hover{background:rgba(108,99,255,.22);}
+.chip-x{opacity:.55;font-size:13px;}
+
+/* ── Templates ── */
+.tpl-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+.tpl-card{background:var(--card2);border:1px solid var(--border);border-radius:13px;padding:16px;cursor:pointer;transition:all .18s;}
+.tpl-card:hover{border-color:var(--accent);transform:translateY(-2px);}
+.tpl-emoji{font-size:20px;margin-bottom:8px;}
+.tpl-name{font-size:13px;font-weight:600;margin-bottom:5px;}
+.tpl-preview{font-size:11.5px;color:var(--muted);line-height:1.5;}
+.tpl-count{font-size:10.5px;color:var(--accent);margin-top:8px;}
+
+/* ── Accounts ── */
+.acc-card{background:var(--card2);border:1px solid var(--border);border-radius:13px;padding:18px;display:flex;align-items:center;gap:14px;margin-bottom:10px;}
+.acc-ava{width:50px;height:50px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;color:#fff;flex-shrink:0;}
+.acc-ig{background:var(--ig);}
+.acc-fb{background:var(--fb);}
+.acc-name{font-size:14px;font-weight:700;}
+.acc-handle{font-size:11.5px;color:var(--muted);margin-top:2px;}
+.acc-stats{display:flex;gap:18px;margin-top:8px;}
+.acc-stat{font-size:11.5px;color:var(--muted);}
+.acc-stat b{color:var(--text);}
+.status-dot{width:8px;height:8px;border-radius:50%;background:var(--success);box-shadow:0 0 7px var(--success);}
+
+/* ── Analytics Chart ── */
+.chart-area{height:170px;background:var(--bg3);border-radius:11px;display:flex;align-items:flex-end;justify-content:center;gap:5px;padding:18px 18px 14px;overflow:hidden;}
+.chart-bar{flex:1;border-radius:5px 5px 0 0;min-width:16px;max-width:38px;background:linear-gradient(to top,var(--accent),var(--accent2));opacity:.7;transition:all .5s;}
+.chart-bar:hover{opacity:1;}
+.chart-labels{display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted);margin-top:8px;padding:0 2px;}
+
+/* ── Progress ── */
+.progress{height:4px;background:var(--bg3);border-radius:2px;overflow:hidden;margin-top:5px;}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:2px;transition:width .6s;}
+
+/* ── Form ── */
+.form-group{margin-bottom:16px;}
+.form-label{font-size:12.5px;color:var(--muted);margin-bottom:7px;display:block;}
+.fi,.fs,.ft{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:9px;padding:10px 13px;color:var(--text);font-family:'Cairo',sans-serif;font-size:13.5px;outline:none;transition:border-color .2s;}
+.fi:focus,.fs:focus,.ft:focus{border-color:var(--accent);}
+.ft{min-height:90px;resize:vertical;line-height:1.6;}
+.fs{cursor:pointer;}
+
+/* ── Reply box ── */
+.reply-box{background:var(--bg3);border-radius:11px;border:1px solid var(--border);padding:13px;margin-top:11px;}
+.reply-box textarea{width:100%;background:none;border:none;color:var(--text);font-family:'Cairo',sans-serif;font-size:13px;resize:none;outline:none;min-height:58px;line-height:1.6;}
+.reply-actions{display:flex;justify-content:space-between;align-items:center;margin-top:9px;}
+
+/* ── Modal ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(8px);z-index:200;display:none;align-items:center;justify-content:center;}
+.modal-overlay.show{display:flex;}
+.modal{background:var(--card);border:1px solid var(--border2);border-radius:18px;padding:28px;width:500px;max-width:92vw;max-height:88vh;overflow-y:auto;}
+.modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;}
+.modal-title{font-size:17px;font-weight:700;}
+.modal-close{background:var(--bg3);border:none;color:var(--muted);cursor:pointer;width:30px;height:30px;border-radius:7px;font-size:17px;display:flex;align-items:center;justify-content:center;}
+
+/* ── Toast ── */
+.toast{position:fixed;bottom:22px;left:22px;background:var(--card);border:1px solid var(--border);border-radius:13px;padding:13px 18px;display:flex;align-items:center;gap:10px;font-size:13.5px;transform:translateY(90px);opacity:0;transition:all .38s;z-index:999;box-shadow:0 8px 30px rgba(0,0,0,.5);max-width:340px;}
+.toast.show{transform:translateY(0);opacity:1;}
+
+/* ── Divider ── */
+.divider{height:1px;background:var(--border);margin:18px 0;}
+
+/* ── Empty state ── */
+.empty{text-align:center;padding:54px 18px;}
+.empty-icon{font-size:44px;opacity:.4;margin-bottom:14px;}
+.empty-title{font-size:15px;font-weight:600;margin-bottom:7px;}
+.empty-sub{font-size:12.5px;color:var(--muted);}
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px;}
+
+/* ── Welcome banner ── */
+.banner{background:linear-gradient(135deg,rgba(108,99,255,.18),rgba(168,85,247,.09));border:1px solid rgba(108,99,255,.18);border-radius:18px;padding:26px;margin-bottom:26px;display:flex;align-items:center;gap:22px;}
+
+/* ── Connect buttons ── */
+.connect-ig{background:var(--ig);color:#fff;justify-content:center;padding:15px;font-size:14px;width:100%;margin-bottom:10px;}
+.connect-fb{background:var(--fb);color:#fff;justify-content:center;padding:15px;font-size:14px;width:100%;}
+
+/* ── Inline alert ── */
+.alert{padding:12px 16px;border-radius:10px;font-size:13px;margin-bottom:16px;}
+.alert-success{background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.25);color:var(--success);}
+.alert-danger{background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.25);color:var(--danger);}
+.alert-info{background:rgba(108,99,255,.12);border:1px solid rgba(108,99,255,.25);color:#a5b4fc;}
+
+@keyframes spin{to{transform:rotate(360deg)}}
+.spin{animation:spin 1s linear infinite;display:inline-block;}
+</style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<aside class="sidebar">
+  <div class="logo-area">
+    <div class="logo-icon">💬</div>
+    <div>
+      <div class="logo-text">NezamChat</div>
+      <div class="logo-sub">إدارة ذكية للتعليقات</div>
+    </div>
+  </div>
+  <div class="nav-section">
+    <div class="nav-label">الرئيسية</div>
+    <div class="nav-item active" onclick="nav('dashboard')"><span class="ni">🏠</span>لوحة التحكم</div>
+    <div class="nav-item" onclick="nav('inbox')"><span class="ni">📥</span>صندوق الوارد<span class="nav-badge" id="badge-inbox">0</span></div>
+    <div class="nav-item" onclick="nav('automation')"><span class="ni">⚡</span>الردود الآلية</div>
+  </div>
+  <div class="nav-section">
+    <div class="nav-label">الأدوات</div>
+    <div class="nav-item" onclick="nav('templates')"><span class="ni">📝</span>قوالب الردود</div>
+    <div class="nav-item" onclick="nav('accounts')"><span class="ni">🔗</span>الحسابات المرتبطة</div>
+    <div class="nav-item" onclick="nav('analytics')"><span class="ni">📊</span>الإحصائيات</div>
+  </div>
+  <div class="nav-section">
+    <div class="nav-label">الإعدادات</div>
+    <div class="nav-item" onclick="nav('settings')"><span class="ni">⚙️</span>الإعدادات</div>
+  </div>
+  <div class="sidebar-footer">
+    <div class="user-card">
+      <div class="ava">ن</div>
+      <div>
+        <div class="user-name">NezamChat</div>
+        <div class="user-plan">استخدام شخصي</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- ════════════════ DASHBOARD ════════════════ -->
+<main class="main">
+<div id="dashboard" class="page active">
+  <div class="topbar">
+    <div class="page-title">لوحة التحكم</div>
+    <button class="btn btn-ghost btn-sm" onclick="syncAll()">🔄 مزامنة</button>
+    <button class="btn btn-primary btn-sm" onclick="showModal('rule-modal')">⚡ قاعدة جديدة</button>
+  </div>
+  <div id="dash-alert"></div>
+  <div class="banner">
+    <div style="font-size:44px">🚀</div>
+    <div style="flex:1">
+      <div style="font-size:20px;font-weight:900;margin-bottom:5px">أهلاً بك في NezamChat</div>
+      <div style="font-size:13px;color:var(--muted);line-height:1.7">نظامك الشخصي لإدارة تعليقات Instagram وFacebook تلقائياً. ابدأ بربط حساباتك أدناه.</div>
+    </div>
+    <button class="btn btn-primary" onclick="nav('accounts')">ربط حساب</button>
+  </div>
+  <div class="stats-grid" id="dash-stats">
+    <div class="stat-card"><div class="stat-icon">💬</div><div class="stat-label">تعليقات اليوم</div><div class="stat-value" id="s-total">-</div></div>
+    <div class="stat-card"><div class="stat-icon">✅</div><div class="stat-label">ردود آلية</div><div class="stat-value" id="s-auto">-</div></div>
+    <div class="stat-card"><div class="stat-icon">⏳</div><div class="stat-label">تنتظر الرد</div><div class="stat-value" id="s-pending">-</div></div>
+    <div class="stat-card"><div class="stat-icon">⚡</div><div class="stat-label">قواعد نشطة</div><div class="stat-value" id="s-rules">-</div></div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-header"><div><div class="card-title">آخر التعليقات</div><div class="card-sub">الواردة حديثاً</div></div><button class="btn btn-ghost btn-sm" onclick="nav('inbox')">عرض الكل</button></div>
+      <div id="dash-comments"><div class="empty"><div class="empty-icon">💬</div><div class="empty-title">لا توجد تعليقات بعد</div><div class="empty-sub">ابدأ بربط حساباتك</div></div></div>
+    </div>
+    <div>
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-header"><div class="card-title">الحسابات</div></div>
+        <div id="dash-accounts"><div class="empty" style="padding:20px"><div class="empty-sub">لا توجد حسابات مربوطة</div></div></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">معدل الاستجابة</div></div>
+        <div id="dash-progress"><div style="color:var(--muted);font-size:13px">جاري التحميل...</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════ INBOX ════════════════ -->
+<div id="inbox" class="page">
+  <div class="topbar">
+    <div class="page-title">صندوق الوارد</div>
+    <select class="fs" style="width:auto;padding:7px 11px;font-size:12.5px" id="filter-platform" onchange="loadComments()">
+      <option value="all">كل المنصات</option>
+      <option value="instagram">Instagram</option>
+      <option value="facebook">Facebook</option>
+    </select>
+    <select class="fs" style="width:auto;padding:7px 11px;font-size:12.5px" id="filter-replied" onchange="loadComments()">
+      <option value="">كل التعليقات</option>
+      <option value="0">تنتظر الرد</option>
+      <option value="1">تم الرد</option>
+    </select>
+    <input class="fi" id="search-input" style="width:180px;padding:7px 11px;font-size:12.5px" placeholder="🔍 بحث..." oninput="loadComments()">
+  </div>
+  <div style="padding:28px">
+    <div class="g2">
+      <div>
+        <div style="font-size:14px;font-weight:700;margin-bottom:14px">التعليقات (<span id="cmts-count">0</span>)</div>
+        <div id="cmts-list" style="max-height:560px;overflow-y:auto;padding-left:3px"></div>
+      </div>
+      <div>
+        <div class="card" id="cmt-detail">
+          <div class="empty" id="cmt-empty"><div class="empty-icon">💬</div><div class="empty-title">اختر تعليقاً</div><div class="empty-sub">اضغط على تعليق لعرضه والرد عليه</div></div>
+          <div id="cmt-view" style="display:none">
+            <div class="card-header">
+              <div style="display:flex;align-items:center;gap:11px">
+                <div id="cv-ava" class="cmt-ava" style="width:46px;height:46px;font-size:17px"></div>
+                <div><div id="cv-name" class="acc-name"></div><div id="cv-handle" style="font-size:11.5px;color:var(--muted)"></div></div>
+              </div>
+              <div id="cv-pb"></div>
+            </div>
+            <div id="cv-text" style="background:var(--bg3);border-radius:11px;padding:14px;font-size:13.5px;line-height:1.7;margin-bottom:14px"></div>
+            <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-bottom:14px">
+              <span id="cv-time"></span>
+              <span id="cv-status"></span>
+            </div>
+            <div style="display:flex;gap:7px;margin-bottom:14px">
+              <button class="btn btn-ghost btn-sm" onclick="hideSelectedComment()">🙈 إخفاء</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteSelectedComment()">🗑️ حذف</button>
+            </div>
+            <div class="divider"></div>
+            <div style="font-size:12.5px;color:var(--muted);margin-bottom:9px">ردود سريعة:</div>
+            <div id="quick-replies" class="chips"></div>
+            <div class="reply-box" style="margin-top:12px">
+              <textarea id="reply-text" placeholder="اكتب ردك هنا..."></textarea>
+              <div class="reply-actions">
+                <button class="btn btn-ghost btn-sm" onclick="document.getElementById('reply-text').value=''">مسح</button>
+                <button class="btn btn-primary btn-sm" id="send-btn" onclick="sendManualReply()">إرسال الرد ↗</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════ AUTOMATION ════════════════ -->
+<div id="automation" class="page">
+  <div class="topbar">
+    <div class="page-title">الردود الآلية</div>
+    <button class="btn btn-primary" onclick="openRuleModal()">+ إنشاء قاعدة</button>
+  </div>
+  <div style="padding:28px">
+    <div class="card" style="margin-bottom:22px">
+      <div style="display:flex;gap:14px;align-items:center">
+        <div style="font-size:32px">⚡</div>
+        <div><div style="font-size:14px;font-weight:700;margin-bottom:3px">كيف تعمل الردود الآلية؟</div><div style="font-size:12.5px;color:var(--muted);line-height:1.6">حدد الكلمات المفتاحية وسيرد NezamChat تلقائياً على Instagram وFacebook بدلاً منك فوراً.</div></div>
+      </div>
+    </div>
+    <div style="font-size:14px;font-weight:700;margin-bottom:14px">القواعد النشطة</div>
+    <div id="rules-list"></div>
+  </div>
+</div>
+
+<!-- ════════════════ TEMPLATES ════════════════ -->
+<div id="templates" class="page">
+  <div class="topbar">
+    <div class="page-title">قوالب الردود</div>
+    <button class="btn btn-primary" onclick="openTplModal()">+ قالب جديد</button>
+  </div>
+  <div style="padding:28px">
+    <div style="font-size:13px;color:var(--muted);margin-bottom:20px">اضغط على أي قالب لنسخه إلى الرد، أو عدّله مباشرة.</div>
+    <div class="tpl-grid" id="tpl-grid"></div>
+  </div>
+</div>
+
+<!-- ════════════════ ACCOUNTS ════════════════ -->
+<div id="accounts" class="page">
+  <div class="topbar"><div class="page-title">الحسابات المرتبطة</div></div>
+  <div style="padding:28px">
+    <div class="g2">
+      <div>
+        <div style="font-size:14px;font-weight:700;margin-bottom:14px">حساباتك المرتبطة</div>
+        <div id="accounts-list"><div class="empty"><div class="empty-icon">🔗</div><div class="empty-title">لا توجد حسابات</div><div class="empty-sub">اربط حسابك الآن للبدء</div></div></div>
+      </div>
+      <div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">ربط حساب جديد</div></div>
+          <div style="font-size:13px;color:var(--muted);margin-bottom:18px;line-height:1.7">اربط حساب Instagram Business أو صفحة Facebook لبدء إدارة التعليقات تلقائياً. يستخدم NezamChat Meta API الرسمي.</div>
+          <a href="/auth/instagram"><button class="btn connect-ig">📸 ربط حساب Instagram</button></a>
+          <a href="/auth/facebook"><button class="btn connect-fb">👤 ربط صفحة Facebook</button></a>
+          <div class="divider"></div>
+          <div style="font-size:11.5px;color:var(--muted);text-align:center">🔒 يستخدم OAuth الآمن - لن نخزن كلمة مرورك أبداً</div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">مزامنة يدوية</div><div class="card-sub">سحب آخر التعليقات الآن</div></div>
+          <div id="sync-btns"></div>
+          <div style="font-size:11.5px;color:var(--muted);margin-top:10px">⚡ التعليقات الجديدة تصل تلقائياً عبر Webhook في الوقت الفعلي</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════ ANALYTICS ════════════════ -->
+<div id="analytics" class="page">
+  <div class="topbar">
+    <div class="page-title">الإحصائيات</div>
+    <select class="fs" id="analytics-days" style="width:auto;padding:7px 11px;font-size:12.5px" onchange="loadAnalytics()">
+      <option value="7">آخر 7 أيام</option>
+      <option value="30">آخر 30 يوم</option>
+    </select>
+  </div>
+  <div style="padding:28px">
+    <div class="stats-grid" id="analytics-stats">
+      <div class="stat-card"><div class="stat-icon">💬</div><div class="stat-label">إجمالي التعليقات</div><div class="stat-value" id="a-total">-</div></div>
+      <div class="stat-card"><div class="stat-icon">⚡</div><div class="stat-label">ردود آلية</div><div class="stat-value" id="a-auto">-</div></div>
+      <div class="stat-card"><div class="stat-icon">✍️</div><div class="stat-label">ردود يدوية</div><div class="stat-value" id="a-manual">-</div></div>
+      <div class="stat-card"><div class="stat-icon">⏳</div><div class="stat-label">تنتظر الرد</div><div class="stat-value" id="a-pending">-</div></div>
+    </div>
+    <div class="g2">
+      <div class="card">
+        <div class="card-header"><div class="card-title">نشاط التعليقات يومياً</div></div>
+        <div class="chart-area" id="chart-bars"></div>
+        <div class="chart-labels" id="chart-labels"></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">توزيع المنصات</div></div>
+        <div id="platform-dist"></div>
+        <div class="divider"></div>
+        <div style="font-size:12.5px;color:var(--muted);margin-bottom:9px">أكثر القواعد تفعيلاً:</div>
+        <div id="top-rules"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════ SETTINGS ════════════════ -->
+<div id="settings" class="page">
+  <div class="topbar"><div class="page-title">الإعدادات</div></div>
+  <div style="padding:28px">
+    <div class="g2">
+      <div class="card">
+        <div class="card-header"><div class="card-title">إعدادات الردود الآلية</div></div>
+        <div class="form-group">
+          <label class="form-label">تأخير الرد الآلي (ثواني)</label>
+          <input type="number" class="fi" id="set-delay" value="5" min="0" max="60">
+          <div style="font-size:10.5px;color:var(--muted);margin-top:5px">تأخير قبل الإرسال ليبدو طبيعياً</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">الحد الأقصى للردود يومياً (0 = بلا حد)</label>
+          <input type="number" class="fi" id="set-limit" value="500" min="0">
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+          <div><div style="font-size:13.5px;font-weight:600">تجنب الرد المكرر</div><div style="font-size:11px;color:var(--muted)">عدم الرد على نفس الشخص مرتين في اليوم</div></div>
+          <div class="toggle on" id="set-avoid-dup" onclick="toggleSet(this)"></div>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <div><div style="font-size:13.5px;font-weight:600">تصفية الكلمات المسيئة</div><div style="font-size:11px;color:var(--muted)">تجاهل التعليقات السلبية</div></div>
+          <div class="toggle" id="set-filter" onclick="toggleSet(this)"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">Webhook & API</div></div>
+        <div class="form-group">
+          <label class="form-label">Webhook URL (أضفه في Meta Developer)</label>
+          <div style="display:flex;gap:8px">
+            <input type="text" class="fi" id="webhook-url" readonly>
+            <button class="btn btn-ghost btn-sm" onclick="copyWebhook()">نسخ</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Verify Token</label>
+          <input type="text" class="fi" id="verify-token" readonly>
+        </div>
+        <div class="alert alert-info">
+          📌 أضف هذا الـ Webhook URL في إعدادات تطبيقك على <a href="https://developers.facebook.com" target="_blank" style="color:var(--accent)">developers.facebook.com</a>
+        </div>
+        <button class="btn btn-primary" onclick="saveSettings()">💾 حفظ الإعدادات</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+</main>
+
+<!-- ════════════════ MODALS ════════════════ -->
+
+<!-- Rule Modal -->
+<div class="modal-overlay" id="rule-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">⚡ <span id="rule-modal-title">قاعدة رد آلي جديدة</span></div>
+      <button class="modal-close" onclick="hideModal('rule-modal')">✕</button>
+    </div>
+    <input type="hidden" id="rule-edit-id">
+    <div class="form-group"><label class="form-label">اسم القاعدة *</label><input type="text" class="fi" id="r-name" placeholder="مثال: استفسار عن السعر"></div>
+    <div class="form-group">
+      <label class="form-label">المنصة</label>
+      <select class="fs" id="r-platform">
+        <option value="all">Instagram + Facebook</option>
+        <option value="instagram">Instagram فقط</option>
+        <option value="facebook">Facebook فقط</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">نوع المطابقة</label>
+      <select class="fs" id="r-match">
+        <option value="any">أي كلمة (OR)</option>
+        <option value="all">كل الكلمات (AND)</option>
+        <option value="exact">مطابقة تامة</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">الكلمات المفتاحية * (Enter لإضافة)</label>
+      <input type="text" class="fi" id="r-keyword-input" placeholder="اكتب كلمة ثم Enter" onkeydown="addKw(event)">
+      <div class="chips" id="r-keywords"></div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">نص الرد الآلي * (سيُرسل تلقائياً)</label>
+      <textarea class="ft" id="r-reply" placeholder="اكتب الرد الذي سيظهر على التعليق..."></textarea>
+    </div>
+    <div class="form-group">
+      <label class="form-label">ردود متعددة (اختياري - سيختار عشوائياً، كل رد في سطر)</label>
+      <textarea class="ft" id="r-variants" placeholder="رد أول&#10;رد ثاني&#10;رد ثالث" style="min-height:70px"></textarea>
+    </div>
+    <div class="form-group">
+      <label class="form-label">تأخير الرد (ثواني)</label>
+      <input type="number" class="fi" id="r-delay" value="5" min="0" max="300">
+    </div>
+    <div class="form-group">
+      <label class="form-label">حد يومي (0 = بلا حد)</label>
+      <input type="number" class="fi" id="r-daily" value="0" min="0">
+    </div>
+    <div style="display:flex;gap:9px;margin-top:4px">
+      <button class="btn btn-primary" style="flex:1" onclick="saveRule()">حفظ القاعدة</button>
+      <button class="btn btn-ghost" onclick="hideModal('rule-modal')">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- Template Modal -->
+<div class="modal-overlay" id="tpl-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">📝 <span id="tpl-modal-title">قالب رد جديد</span></div>
+      <button class="modal-close" onclick="hideModal('tpl-modal')">✕</button>
+    </div>
+    <input type="hidden" id="tpl-edit-id">
+    <div class="form-group"><label class="form-label">رمز تعبيري (Emoji)</label><input type="text" class="fi" id="t-emoji" value="💬" maxlength="4" style="width:80px"></div>
+    <div class="form-group"><label class="form-label">اسم القالب *</label><input type="text" class="fi" id="t-name" placeholder="مثال: شكر عام"></div>
+    <div class="form-group"><label class="form-label">نص القالب *</label><textarea class="ft" id="t-text" placeholder="اكتب نص الرد..."></textarea></div>
+    <div style="display:flex;gap:9px">
+      <button class="btn btn-primary" style="flex:1" onclick="saveTemplate()">حفظ القالب</button>
+      <button class="btn btn-ghost" onclick="hideModal('tpl-modal')">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"><span id="t-icon">✅</span><span id="t-msg"></span></div>
+
+<script>
+// ── State ─────────────────────────────────────────────────
+let selectedComment = null;
+let ruleKeywords = [];
+let currentPage = 'dashboard';
+
+// ── Navigation ────────────────────────────────────────────
+function nav(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => {
+    if (n.onclick?.toString().includes(`'${id}'`)) n.classList.add('active');
+  });
+  currentPage = id;
+  if (id==='dashboard') loadDashboard();
+  if (id==='inbox') loadComments();
+  if (id==='automation') loadRules();
+  if (id==='templates') loadTemplates();
+  if (id==='accounts') loadAccounts();
+  if (id==='analytics') loadAnalytics();
+  if (id==='settings') loadSettings();
+}
+
+// ── Modal ─────────────────────────────────────────────────
+function showModal(id) { document.getElementById(id).classList.add('show'); }
+function hideModal(id) { document.getElementById(id).classList.remove('show'); }
+document.querySelectorAll('.modal-overlay').forEach(o =>
+  o.addEventListener('click', e => { if(e.target===o) o.classList.remove('show'); })
+);
+
+// ── Toast ─────────────────────────────────────────────────
+function toast(msg, icon='✅') {
+  const el = document.getElementById('toast');
+  document.getElementById('t-msg').textContent = msg;
+  document.getElementById('t-icon').textContent = icon;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 3200);
+}
+
+// ── API helper ────────────────────────────────────────────
+async function api(method, url, body) {
+  const opts = { method, headers: {'Content-Type':'application/json'} };
+  if (body) opts.body = JSON.stringify(body);
+  const res = await fetch(url, opts);
+  if (!res.ok) { const e = await res.json(); throw new Error(e.error||'خطأ'); }
+  return res.json();
+}
+
+// ── DASHBOARD ─────────────────────────────────────────────
+async function loadDashboard() {
+  // Check URL params for messages
+  const params = new URLSearchParams(location.search);
+  const alertEl = document.getElementById('dash-alert');
+  if (params.get('success')==='connected') {
+    alertEl.innerHTML = '<div class="alert alert-success">✅ تم ربط الحساب بنجاح! قواعد الرد الآلي تعمل الآن.</div>';
+    history.replaceState({}, '', '/');
+  } else if (params.get('error')) {
+    const msgs = {oauth_denied:'تم رفض الإذن من Meta',no_pages:'لم يتم العثور على صفحات في حسابك',auth_failed:'فشل التحقق من الهوية، تأكد من إعدادات التطبيق'};
+    alertEl.innerHTML = `<div class="alert alert-danger">❌ ${msgs[params.get('error')]||'حدث خطأ'}</div>`;
+    history.replaceState({}, '', '/');
+  }
+
+  try {
+    const [analytics, accounts, comments, rules] = await Promise.all([
+      api('GET','/api/analytics'),
+      api('GET','/api/accounts'),
+      api('GET','/api/comments?limit=5'),
+      api('GET','/api/rules')
+    ]);
+
+    const today = analytics.daily.find(d => d.date === new Date().toISOString().split('T')[0]) || {};
+    document.getElementById('s-total').textContent = today.total || 0;
+    document.getElementById('s-auto').textContent = today.auto || 0;
+    document.getElementById('s-pending').textContent = analytics.pending || 0;
+    document.getElementById('s-rules').textContent = rules.filter(r=>r.is_active).length;
+    document.getElementById('badge-inbox').textContent = analytics.pending || 0;
+
+    // Dash comments
+    const cmtEl = document.getElementById('dash-comments');
+    if (comments.comments.length === 0) {
+      cmtEl.innerHTML = '<div class="empty"><div class="empty-icon">💬</div><div class="empty-title">لا توجد تعليقات بعد</div><div class="empty-sub">ابدأ بربط حساباتك</div></div>';
+    } else {
+      cmtEl.innerHTML = comments.comments.slice(0,4).map(c => `
+        <div class="cmt ${!c.replied?'unread':''}">
+          <div class="cmt-ava" style="background:${avatarBg(c.sender_name)}">${c.sender_name?.charAt(0)||'?'}</div>
+          <div style="flex:1">
+            <div style="display:flex;gap:7px;align-items:center;margin-bottom:3px">
+              <span class="cmt-name">${esc(c.sender_name||'مجهول')}</span>
+              <span class="pb pb-${c.platform==='instagram'?'ig':'fb'}">${c.platform}</span>
+              <span class="cmt-time">${timeAgo(c.timestamp)}</span>
+            </div>
+            <div class="cmt-text">${esc(c.text||'')}</div>
+          </div>
+          ${!c.replied?'<div class="unread-dot"></div>':''}
+        </div>`).join('');
+    }
+
+    // Dash accounts
+    const accEl = document.getElementById('dash-accounts');
+    if (accounts.length === 0) {
+      accEl.innerHTML = '<div class="empty" style="padding:18px"><div class="empty-sub">لا توجد حسابات مربوطة</div></div>';
+    } else {
+      accEl.innerHTML = accounts.map(a => `
+        <div class="acc-card" style="padding:12px;margin-bottom:8px">
+          <div class="acc-ava acc-${a.platform}" style="width:38px;height:38px;font-size:15px">${a.platform==='instagram'?'📸':'f'}</div>
+          <div style="flex:1">
+            <div style="font-size:13px;font-weight:700">${esc(a.page_name||a.username||'')}</div>
+            <div style="font-size:11px;color:var(--muted)">${a.platform} ${a.username?'@'+a.username:''}</div>
+          </div>
+          <div class="status-dot"></div>
+        </div>`).join('');
+    }
+
+    // Progress bars
+    const tot = (analytics.totals?.total_comments||0);
+    const autoP = tot ? Math.round((analytics.totals?.auto_replies||0)/tot*100) : 0;
+    const manP = tot ? Math.round((analytics.totals?.manual_replies||0)/tot*100) : 0;
+    document.getElementById('dash-progress').innerHTML = `
+      <div style="margin-bottom:11px">
+        <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:5px"><span>ردود آلية</span><span style="color:var(--accent)">${autoP}%</span></div>
+        <div class="progress"><div class="progress-fill" style="width:${autoP}%"></div></div>
+      </div>
+      <div>
+        <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:5px"><span>ردود يدوية</span><span style="color:var(--accent2)">${manP}%</span></div>
+        <div class="progress"><div class="progress-fill" style="width:${manP}%;background:linear-gradient(90deg,var(--accent2),#ec4899)"></div></div>
+      </div>`;
+  } catch(e) { console.error(e); }
+}
+
+// ── INBOX ─────────────────────────────────────────────────
+async function loadComments() {
+  const platform = document.getElementById('filter-platform')?.value||'all';
+  const replied = document.getElementById('filter-replied')?.value||'';
+  const search = document.getElementById('search-input')?.value||'';
+  const params = new URLSearchParams();
+  if (platform!=='all') params.set('platform',platform);
+  if (replied!=='') params.set('replied',replied);
+  if (search) params.set('search',search);
+  params.set('limit','80');
+
+  try {
+    const data = await api('GET',`/api/comments?${params}`);
+    document.getElementById('cmts-count').textContent = data.total;
+    const el = document.getElementById('cmts-list');
+
+    if (data.comments.length===0) {
+      el.innerHTML = '<div class="empty"><div class="empty-icon">📭</div><div class="empty-title">لا توجد تعليقات</div></div>';
+      return;
+    }
+    el.innerHTML = data.comments.map(c => `
+      <div class="cmt ${!c.replied?'unread':''}" id="cmt-row-${c.comment_id}" onclick="selectComment(${JSON.stringify(c).replace(/"/g,'&quot;')})">
+        <div class="cmt-ava" style="background:${avatarBg(c.sender_name)}">${c.sender_name?.charAt(0)||'?'}</div>
+        <div style="flex:1">
+          <div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-bottom:3px">
+            <span class="cmt-name">${esc(c.sender_name||'مجهول')}</span>
+            <span class="pb pb-${c.platform==='instagram'?'ig':'fb'}">${c.platform}</span>
+            <span class="cmt-time">${timeAgo(c.timestamp)}</span>
+          </div>
+          <div class="cmt-text">${esc((c.text||'').substring(0,80))}${(c.text||'').length>80?'...':''}</div>
+          ${c.replied?`<div style="margin-top:5px"><span style="font-size:10px;background:rgba(16,185,129,.13);color:var(--success);padding:2px 7px;border-radius:10px">${c.is_auto?'⚡ رد آلي':'✍️ رد يدوي'}</span></div>`:''}
+        </div>
+        ${!c.replied?'<div class="unread-dot"></div>':''}
+      </div>`).join('');
+
+    // Load quick reply templates
+    loadQuickReplies();
+  } catch(e) { toast('خطأ في تحميل التعليقات','❌'); }
+}
+
+async function loadQuickReplies() {
+  try {
+    const tpls = await api('GET','/api/templates');
+    document.getElementById('quick-replies').innerHTML = tpls.map(t =>
+      `<span class="chip" onclick="setReply(${JSON.stringify(t.text).replace(/"/g,'&quot;')})">${t.emoji} ${t.name}</span>`
+    ).join('');
+  } catch(_) {}
+}
+
+function selectComment(c) {
+  selectedComment = c;
+  document.querySelectorAll('.cmt').forEach(el => el.classList.remove('selected'));
+  document.getElementById(`cmt-row-${c.comment_id}`)?.classList.add('selected');
+
+  document.getElementById('cmt-empty').style.display = 'none';
+  document.getElementById('cmt-view').style.display = 'block';
+
+  document.getElementById('cv-ava').textContent = c.sender_name?.charAt(0)||'?';
+  document.getElementById('cv-ava').style.background = avatarBg(c.sender_name);
+  document.getElementById('cv-name').textContent = c.sender_name||'مجهول';
+  document.getElementById('cv-handle').textContent = (c.sender_username?'@'+c.sender_username+' • ':'')+c.platform;
+  document.getElementById('cv-text').textContent = c.text||'';
+  document.getElementById('cv-time').textContent = timeAgo(c.timestamp);
+  document.getElementById('cv-status').textContent = c.replied ? (c.is_auto?'⚡ تم الرد آلياً':'✍️ تم الرد يدوياً') : '⏳ لم يُرد بعد';
+  document.getElementById('cv-pb').innerHTML = `<span class="pb pb-${c.platform==='instagram'?'ig':'fb'}">${c.platform}</span>`;
+  document.getElementById('reply-text').value = '';
+}
+
+function setReply(text) { document.getElementById('reply-text').value = text; }
+
+async function sendManualReply() {
+  if (!selectedComment) return;
+  const text = document.getElementById('reply-text').value.trim();
+  if (!text) { toast('اكتب الرد أولاً','⚠️'); return; }
+
+  const btn = document.getElementById('send-btn');
+  btn.disabled = true; btn.textContent = '⏳ جاري الإرسال...';
+
+  try {
+    await api('POST',`/api/comments/${selectedComment.comment_id}/reply`, { text });
+    toast('✅ تم إرسال الرد بنجاح');
+    document.getElementById('reply-text').value = '';
+    selectedComment.replied = 1;
+    document.getElementById('cv-status').textContent = '✍️ تم الرد يدوياً';
+    loadComments();
+  } catch(e) { toast('❌ '+e.message,'❌'); }
+  finally { btn.disabled = false; btn.textContent = 'إرسال الرد ↗'; }
+}
+
+async function hideSelectedComment() {
+  if (!selectedComment) return;
+  try {
+    await api('POST',`/api/comments/${selectedComment.comment_id}/hide`, { hide: true });
+    toast('تم إخفاء التعليق','🙈');
+    loadComments();
+  } catch(e) { toast('❌ '+e.message,'❌'); }
+}
+
+async function deleteSelectedComment() {
+  if (!selectedComment || !confirm('هل تريد حذف هذا التعليق نهائياً؟')) return;
+  try {
+    await api('DELETE',`/api/comments/${selectedComment.comment_id}`);
+    toast('تم حذف التعليق','🗑️');
+    selectedComment = null;
+    document.getElementById('cmt-empty').style.display = 'block';
+    document.getElementById('cmt-view').style.display = 'none';
+    loadComments();
+  } catch(e) { toast('❌ '+e.message,'❌'); }
+}
+
+// ── RULES ─────────────────────────────────────────────────
+async function loadRules() {
+  try {
+    const rules = await api('GET','/api/rules');
+    const el = document.getElementById('rules-list');
+    if (rules.length===0) {
+      el.innerHTML = '<div class="empty"><div class="empty-icon">⚡</div><div class="empty-title">لا توجد قواعد بعد</div><div class="empty-sub">أنشئ قاعدتك الأولى</div></div>';
+      return;
+    }
+    const icons = {instagram:'📸',facebook:'👤',all:'🌐'};
+    const colors = {0:'rgba(108,99,255,.14)',1:'rgba(16,185,129,.14)',2:'rgba(245,158,11,.14)',3:'rgba(239,68,68,.14)'};
+    el.innerHTML = rules.map((r,i) => `
+      <div class="rule-card">
+        <div class="rule-icon" style="background:${colors[i%4]}">${icons[r.platform]||'🌐'}</div>
+        <div style="flex:1">
+          <div class="rule-name">${esc(r.name)}</div>
+          <div class="rule-desc">${esc(r.reply_text.substring(0,60))}${r.reply_text.length>60?'...':''}</div>
+          <div class="rule-meta">
+            <span class="tag">${r.platform==='all'?'Instagram + Facebook':r.platform}</span>
+            <span class="tag">⏱ ${r.delay_sec}ث</span>
+            <span class="tag">🔥 ${r.triggered} مرة</span>
+            ${JSON.parse(r.keywords).map(k=>`<span class="chip" style="padding:2px 7px;font-size:10.5px">${esc(k)}</span>`).join('')}
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:7px">
+          <div class="toggle ${r.is_active?'on':''}" onclick="toggleRule('${r.id}',this)"></div>
+          <button class="btn btn-ghost btn-sm" onclick="editRule(${JSON.stringify(r).replace(/"/g,'&quot;')})">تعديل</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteRule('${r.id}')">حذف</button>
+        </div>
+      </div>`).join('');
+  } catch(e) { toast('خطأ في تحميل القواعد','❌'); }
+}
+
+function openRuleModal() {
+  document.getElementById('rule-modal-title').textContent = 'قاعدة رد آلي جديدة';
+  document.getElementById('rule-edit-id').value = '';
+  document.getElementById('r-name').value = '';
+  document.getElementById('r-platform').value = 'all';
+  document.getElementById('r-match').value = 'any';
+  document.getElementById('r-reply').value = '';
+  document.getElementById('r-variants').value = '';
+  document.getElementById('r-delay').value = '5';
+  document.getElementById('r-daily').value = '0';
+  ruleKeywords = [];
+  renderKeywords();
+  showModal('rule-modal');
+}
+
+function editRule(r) {
+  document.getElementById('rule-modal-title').textContent = 'تعديل القاعدة';
+  document.getElementById('rule-edit-id').value = r.id;
+  document.getElementById('r-name').value = r.name;
+  document.getElementById('r-platform').value = r.platform;
+  document.getElementById('r-match').value = r.match_type;
+  document.getElementById('r-reply').value = r.reply_text;
+  document.getElementById('r-variants').value = r.reply_variants ? JSON.parse(r.reply_variants).join('\n') : '';
+  document.getElementById('r-delay').value = r.delay_sec;
+  document.getElementById('r-daily').value = r.daily_limit;
+  ruleKeywords = JSON.parse(r.keywords);
+  renderKeywords();
+  showModal('rule-modal');
+}
+
+function addKw(e) {
+  if (e.key!=='Enter') return;
+  const val = document.getElementById('r-keyword-input').value.trim();
+  if (!val || ruleKeywords.includes(val)) return;
+  ruleKeywords.push(val);
+  document.getElementById('r-keyword-input').value = '';
+  renderKeywords();
+}
+
+function renderKeywords() {
+  document.getElementById('r-keywords').innerHTML = ruleKeywords.map(k =>
+    `<span class="chip">${esc(k)} <span class="chip-x" onclick="removeKw('${esc(k)}')">×</span></span>`
+  ).join('');
+}
+function removeKw(k) { ruleKeywords = ruleKeywords.filter(x=>x!==k); renderKeywords(); }
+
+async function saveRule() {
+  const id = document.getElementById('rule-edit-id').value;
+  const name = document.getElementById('r-name').value.trim();
+  const reply_text = document.getElementById('r-reply').value.trim();
+  if (!name||!reply_text||!ruleKeywords.length) { toast('الرجاء ملء الحقول المطلوبة','⚠️'); return; }
+
+  const variantsRaw = document.getElementById('r-variants').value.trim();
+  const variants = variantsRaw ? variantsRaw.split('\n').filter(Boolean) : null;
+
+  const body = {
+    name, platform: document.getElementById('r-platform').value,
+    keywords: ruleKeywords, match_type: document.getElementById('r-match').value,
+    reply_text, reply_variants: variants, is_active: 1,
+    delay_sec: parseInt(document.getElementById('r-delay').value)||5,
+    daily_limit: parseInt(document.getElementById('r-daily').value)||0
+  };
+
+  try {
+    if (id) await api('PUT',`/api/rules/${id}`, body);
+    else await api('POST','/api/rules', body);
+    hideModal('rule-modal');
+    toast('✅ تم حفظ القاعدة بنجاح');
+    loadRules();
+  } catch(e) { toast('❌ '+e.message,'❌'); }
+}
+
+async function toggleRule(id, el) {
+  try {
+    const res = await api('PATCH',`/api/rules/${id}/toggle`);
+    el.classList.toggle('on', res.is_active);
+    toast(res.is_active ? '✅ تم تفعيل القاعدة' : '⏸ تم إيقاف القاعدة');
+  } catch(e) { toast('❌ '+e.message,'❌'); }
+}
+
+async function deleteRule(id) {
+  if (!confirm('هل تريد حذف هذه القاعدة؟')) return;
+  try {
+    await api('DELETE',`/api/rules/${id}`);
+    toast('تم حذف القاعدة','🗑️');
+    loadRules();
+  } catch(e) { toast('❌ '+e.message,'❌'); }
+}
+
+// ── TEMPLATES ─────────────────────────────────────────────
+async function loadTemplates() {
+  try {
+    const tpls = await api('GET','/api/templates');
+    const el = document.getElementById('tpl-grid');
+    el.innerHTML = tpls.map(t => `
+      <div class="tpl-card">
+        <div class="tpl-emoji">${t.emoji}</div>
+        <div class="tpl-name">${esc(t.name)}</div>
+        <div class="tpl-preview">${esc(t.text.substring(0,65))}${t.text.length>65?'...':''}</div>
+        <div class="tpl-count">استُخدم ${t.used_count} مرة</div>
+        <div style="display:flex;gap:6px;margin-top:10px">
+          <button class="btn btn-ghost btn-sm" style="flex:1" onclick="copyTpl('${esc(t.text)}','${t.id}')">نسخ</button>
+          <button class="btn btn-ghost btn-sm" onclick="editTpl(${JSON.stringify(t).replace(/"/g,'&quot;')})">✏️</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteTpl('${t.id}')">🗑</button>
+        </div>
+      </div>`).join('');
+
+    el.innerHTML += `
+      <div class="tpl-card" style="border-style:dashed;opacity:.6;display:flex;flex-direction:column;align-items:center;justify-content:center" onclick="openTplModal()">
+        <div class="tpl-emoji">➕</div>
+        <div class="tpl-name">قالب جديد</div>
+        <div class="tpl-preview">اضغط لإضافة قالب مخصص</div>
+      </div>`;
+  } catch(e) { toast('خطأ','❌'); }
+}
+
+function openTplModal() {
+  document.getElementById('tpl-modal-title').textContent = 'قالب رد جديد';
+  document.getElementById('tpl-edit-id').value = '';
+  document.getElementById('t-emoji').value = '💬';
+  document.getElementById('t-name').value = '';
+  document.getElementById('t-text').value = '';
+  showModal('tpl-modal');
+}
+function editTpl(t) {
+  document.getElementById('tpl-modal-title').textContent = 'تعديل القالب';
+  document.getElementById('tpl-edit-id').value = t.id;
+  document.getElementById('t-emoji').value = t.emoji;
+  document.getElementById('t-name').value = t.name;
+  document.getElementById('t-text').value = t.text;
+  showModal('tpl-modal');
+}
+async function saveTemplate() {
+  const id = document.getElementById('tpl-edit-id').value;
+  const body = { name: document.getElementById('t-name').value.trim(), text: document.getElementById('t-text').value.trim(), emoji: document.getElementById('t-emoji').value||'💬' };
+  if (!body.name||!body.text) { toast('الرجاء ملء الحقول المطلوبة','⚠️'); return; }
+  try {
+    if (id) await api('PUT',`/api/templates/${id}`,body);
+    else await api('POST','/api/templates',body);
+    hideModal('tpl-modal'); toast('✅ تم حفظ القالب'); loadTemplates();
+  } catch(e) { toast('❌ '+e.message,'❌'); }
+}
+async function copyTpl(text, id) {
+  document.getElementById('reply-text').value = text;
+  try { await api('POST',`/api/templates/${id}/use`); } catch(_) {}
+  toast('📋 تم نسخ القالب للرد');
+  nav('inbox');
+}
+async function deleteTpl(id) {
+  if (!confirm('حذف القالب؟')) return;
+  try { await api('DELETE',`/api/templates/${id}`); toast('تم الحذف','🗑️'); loadTemplates(); }
+  catch(e) { toast('❌ '+e.message,'❌'); }
+}
+
+// ── ACCOUNTS ──────────────────────────────────────────────
+async function loadAccounts() {
+  try {
+    const accounts = await api('GET','/api/accounts');
+    const el = document.getElementById('accounts-list');
+    const syncEl = document.getElementById('sync-btns');
+
+    if (accounts.length===0) {
+      el.innerHTML = '<div class="empty"><div class="empty-icon">🔗</div><div class="empty-title">لا توجد حسابات</div><div class="empty-sub">اربط حسابك للبدء</div></div>';
+      syncEl.innerHTML = '<div style="color:var(--muted);font-size:13px">ابدأ بربط حساب أولاً</div>';
+      return;
+    }
+    el.innerHTML = accounts.map(a => `
+      <div class="acc-card">
+        <div class="acc-ava acc-${a.platform}">${a.platform==='instagram'?'📸':'f'}</div>
+        <div style="flex:1">
+          <div class="acc-name">${esc(a.page_name||a.username||'')}</div>
+          <div class="acc-handle">${a.platform} ${a.username?'• @'+a.username:''}</div>
+          <div class="acc-stats">
+            <div class="acc-stat">متابعون: <b>${(a.followers||0).toLocaleString()}</b></div>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:8px">
+          <div class="status-dot"></div>
+          <button class="btn btn-danger btn-sm" onclick="disconnectAccount('${a.id}')">فصل</button>
+        </div>
+      </div>`).join('');
+
+    syncEl.innerHTML = accounts.map(a => `
+      <button class="btn btn-ghost btn-sm" style="margin-bottom:8px;width:100%" onclick="syncAccount('${a.id}','${esc(a.page_name||a.username||'')}')">
+        🔄 مزامنة ${esc(a.page_name||a.username||'')} (${a.platform})
+      </button>`).join('');
+  } catch(e) { toast('خطأ في تحميل الحسابات','❌'); }
+}
+
+async function disconnectAccount(id) {
+  if (!confirm('هل تريد فصل هذا الحساب؟')) return;
+  try {
+    await api('DELETE',`/api/accounts/${id}`);
+    toast('تم فصل الحساب','🔌');
+    loadAccounts();
+  } catch(e) { toast('❌ '+e.message,'❌'); }
+}
+
+async function syncAccount(id, name) {
+  toast(`⏳ جاري مزامنة ${name}...`,'⏳');
+  try {
+    const res = await api('POST',`/api/sync/${id}`);
+    toast(`✅ تمت مزامنة ${res.synced} تعليق`);
+  } catch(e) { toast('❌ '+e.message,'❌'); }
+}
+
+async function syncAll() {
+  try {
+    const accounts = await api('GET','/api/accounts');
+    for (const a of accounts) await api('POST',`/api/sync/${a.id}`);
+    toast('✅ تمت المزامنة الكاملة');
+    loadDashboard();
+  } catch(e) { toast('❌ '+e.message,'❌'); }
+}
+
+// ── ANALYTICS ─────────────────────────────────────────────
+async function loadAnalytics() {
+  const days = document.getElementById('analytics-days')?.value||'7';
+  try {
+    const data = await api('GET',`/api/analytics?days=${days}`);
+
+    document.getElementById('a-total').textContent = data.totals?.total_comments||0;
+    document.getElementById('a-auto').textContent = data.totals?.auto_replies||0;
+    document.getElementById('a-manual').textContent = data.totals?.manual_replies||0;
+    document.getElementById('a-pending').textContent = data.pending||0;
+
+    // Chart
+    const max = Math.max(...(data.daily.map(d=>d.total)||[1]),1);
+    document.getElementById('chart-bars').innerHTML = data.daily.map(d =>
+      `<div class="chart-bar" style="height:${Math.max(8,Math.round((d.total/max)*100))}%;transition:height .6s" title="${d.date}: ${d.total} تعليق"></div>`
+    ).join('') || '<div style="color:var(--muted);font-size:13px;margin:auto">لا توجد بيانات بعد</div>';
+
+    document.getElementById('chart-labels').innerHTML = data.daily.map(d =>
+      `<span>${d.date.split('-').slice(1).join('/')}</span>`
+    ).join('');
+
+    // Platform dist
+    const platEl = document.getElementById('platform-dist');
+    const tot = data.byPlatform.reduce((s,p)=>s+p.cnt,0)||1;
+    platEl.innerHTML = data.byPlatform.map(p => `
+      <div style="margin-bottom:11px">
+        <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:4px">
+          <span>${p.platform==='instagram'?'📸 Instagram':'👤 Facebook'}</span>
+          <span>${p.cnt} تعليق</span>
+        </div>
+        <div class="progress"><div class="progress-fill" style="width:${Math.round(p.cnt/tot*100)}%;background:${p.platform==='instagram'?'linear-gradient(90deg,#f09433,#dc2743)':'linear-gradient(90deg,#1877f2,#60a5fa)'}"></div></div>
+      </div>`).join('') || '<div style="color:var(--muted);font-size:13px">لا توجد بيانات</div>';
+
+    // Top rules
+    document.getElementById('top-rules').innerHTML = data.topKeywords.map(r =>
+      `<div style="display:flex;justify-content:space-between;font-size:12.5px;padding:5px 0;border-bottom:1px solid var(--border)">
+        <span>⚡ ${esc(r.name)}</span><span style="color:var(--accent)">${r.triggered}</span>
+      </div>`).join('') || '<div style="color:var(--muted);font-size:13px">لا توجد قواعد مفعّلة</div>';
+
+  } catch(e) { console.error(e); }
+}
+
+// ── SETTINGS ──────────────────────────────────────────────
+async function loadSettings() {
+  try {
+    const s = await api('GET','/api/settings');
+    document.getElementById('set-delay').value = s.reply_delay||5;
+    document.getElementById('set-limit').value = s.daily_limit||500;
+    document.getElementById('set-avoid-dup').classList.toggle('on', s.avoid_duplicate==='1');
+    document.getElementById('set-filter').classList.toggle('on', s.filter_offensive==='1');
+    document.getElementById('webhook-url').value = window.location.origin + '/webhook';
+    document.getElementById('verify-token').value = '(من ملف .env → META_WEBHOOK_VERIFY_TOKEN)';
+  } catch(e) {}
+}
+
+function toggleSet(el) { el.classList.toggle('on'); }
+
+async function saveSettings() {
+  const body = {
+    reply_delay: document.getElementById('set-delay').value,
+    daily_limit: document.getElementById('set-limit').value,
+    avoid_duplicate: document.getElementById('set-avoid-dup').classList.contains('on')?'1':'0',
+    filter_offensive: document.getElementById('set-filter').classList.contains('on')?'1':'0'
+  };
+  try {
+    await api('POST','/api/settings',body);
+    toast('✅ تم حفظ الإعدادات');
+  } catch(e) { toast('❌ '+e.message,'❌'); }
+}
+
+function copyWebhook() {
+  navigator.clipboard.writeText(window.location.origin+'/webhook');
+  toast('📋 تم نسخ الـ Webhook URL');
+}
+
+// ── Helpers ───────────────────────────────────────────────
+function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+function timeAgo(ts) {
+  const diff = Math.floor(Date.now()/1000) - ts;
+  if (diff<60) return 'الآن';
+  if (diff<3600) return `منذ ${Math.floor(diff/60)} دقيقة`;
+  if (diff<86400) return `منذ ${Math.floor(diff/3600)} ساعة`;
+  return `منذ ${Math.floor(diff/86400)} يوم`;
+}
+
+const BGS = ['linear-gradient(135deg,#667eea,#764ba2)','linear-gradient(135deg,#f093fb,#f5576c)','linear-gradient(135deg,#4facfe,#00f2fe)','linear-gradient(135deg,#43e97b,#38f9d7)','linear-gradient(135deg,#fa709a,#fee140)','linear-gradient(135deg,#a18cd1,#fbc2eb)'];
+function avatarBg(name) { let h=0; for(let c of (name||'')) h=(h*31+c.charCodeAt(0))%BGS.length; return BGS[h]; }
+
+// ── Init ─────────────────────────────────────────────────
+loadDashboard();
+
+// Auto-refresh inbox badge every 30 seconds
+setInterval(async () => {
+  try {
+    const data = await api('GET','/api/analytics');
+    document.getElementById('badge-inbox').textContent = data.pending||0;
+  } catch(_) {}
+}, 30000);
+</script>
+</body>
+</html>
